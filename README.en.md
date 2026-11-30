@@ -78,6 +78,16 @@ The page lists every discovered model grouped by provider, one checkbox each. Ch
 
 With many models the header, next-request block and select-all buttons stay pinned at the top, the footer stays pinned at the bottom, and the list scrolls between them — so the buttons never get pushed out of view. Past six entries a filter box appears, matching on provider or model name.
 
+The badge on the right of each row has five distinct meanings:
+
+| Badge | Meaning |
+| --- | --- |
+| ready | Has an adapter, not cooling, and did not fail last time |
+| cooling 2m3s | Cooling down; it unblocks automatically when the timer ends |
+| last failed · QUOTA | The cooldown has expired but it did fail last time. **Not the same as ready** — it is merely allowed to try again |
+| no adapter | The host has no adapter for this route, so it cannot be sent. Check that the provider is configured |
+| out of scope | You removed it from the auto-switch scope |
+
 | Task | How |
 | --- | --- |
 | Add a model | Provider already configured → hit **Rescan** → check it |

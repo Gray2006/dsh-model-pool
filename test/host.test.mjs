@@ -338,6 +338,39 @@ test('全部移出时保持为空，不做任何切换', async () => {
   }
 });
 
+test('冷却过期后仍标出上次失败，没有适配器的标不可用', async () => {
+  const home = withTmpHome();
+  try {
+    const routes = [];
+    const webServer = { register(route) { routes.push(route); return () => {}; } };
+    // 只给 A 配适配器：B 有配置但宿主发不出去，不该显示成可用
+    const { ctx, run } = makeCtx({ webServer, providers: [A.provider] });
+    apply(ctx, { pool: [A, B], persist: false, cooldownMs: 0, maxCooldownMs: 0 });
+
+    const read = async () => {
+      let body;
+      const response = { writeHead() {}, end(text) { body = text; } };
+      await routes[0].handler({ method: 'GET', headers: {}, url: '/model-pool/state' }, response);
+      return JSON.parse(body);
+    };
+
+    let snap = await read();
+    const byRoute = (s) => Object.fromEntries(s.pool.map((p) => [p.route, p]));
+    assert.equal(byRoute(snap)[`${A.provider}/${A.model}`].usable, true);
+    assert.equal(byRoute(snap)[`${B.provider}/${B.model}`].usable, false, 'B 没有适配器');
+
+    // A 撞额度，冷却时长 0 会立刻过期 —— 过期后不能再显示成「可用」
+    await run('agent/request-error', { turn: 1, step: 1, provider: A.provider, failure: { code: 'QUOTA', message: '额度已用尽' } }, () => undefined);
+    snap = await read();
+    const a = byRoute(snap)[`${A.provider}/${A.model}`];
+    assert.equal(a.cooling, false, '冷却已过期');
+    assert.equal(a.lastCode, 'QUOTA', '过期后仍要记住上次失败码');
+    assert.match(a.lastReason, /额度已用尽/);
+  } finally {
+    home.restore();
+  }
+});
+
 test('快照暴露「手选路由」与「实际路由」，换过路时要标出来', async () => {
   const home = withTmpHome();
   try {
