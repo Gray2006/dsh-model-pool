@@ -232,7 +232,7 @@ Both are plain JSON. Deleting them resets the plugin and breaks nothing else.
 
 - **Free tiers often cap `maxTokens`.** Small-context free models (GLM/zhipu especially) cannot fit large requests, so they get benched for `CONTEXT_WINDOW_EXCEEDED`. That is not a bug — that tier genuinely cannot hold the request. Leaving it out of the pool is the intended remedy.
 - **`/model` may not show the route actually used.** That is the session-level manual choice; the plugin swaps at the request layer, so the UI can lag behind. Trust `model_pool_status`.
-- **The sidebar page needs `dsh-better-sidebar`.** Without it failover still works; you just do not get the page.
+- **The sidebar page prefers DSH's own right sidebar** and also mounts into `dsh-better-sidebar` when that is installed. With neither, failover still works; you just do not get the page.
 - **Failover counts are per `turn:step`**, so one pathological step cannot burn the whole pool's cooldowns.
 
 ## Development

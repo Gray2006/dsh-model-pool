@@ -74,6 +74,8 @@ ln -s "<这个仓库的路径>" ~/.dsh/profiles/desktop/node_modules/dsh-model-p
 
 右侧栏 **+** 菜单 → 「额度池」。第一次装时自动开一次，之后关掉就不再打扰。
 
+用的是 DSH 自带的右侧栏（`ctx.sidebarRightTabs` + `sidebar.right.pane.tab`），不依赖任何第三方侧边栏插件。
+
 页面按 provider 分组列出扫描到的全部模型，每条一个勾选框，改完立刻生效，不用重启。
 
 模型多的时候：标题、下次请求、全选按钮固定在顶部，底部按钮固定，中间列表自己滚动，不会把按钮顶出视野。超过 6 条会出现筛选框，按 provider 或模型名过滤。
@@ -232,7 +234,7 @@ llm.listModels(id)       → 这个 provider 真能用的模型
 
 - **免费额度常常卡 `maxTokens`**。智谱这类免费模型上下文窗口小，大请求换过去也装不下，会被判 `CONTEXT_WINDOW_EXCEEDED` 拉黑。这不是 bug，是那档额度本来就装不下——留它在池外更合适。
 - **`/model` 显示的可能不是实际路由**。那是会话级手选值，插件在请求层换路，UI 未必跟得上。以 `model_pool_status` 为准。
-- **侧边栏那页依赖 `dsh-better-sidebar`**。没装的话自动切换照常工作，只是没有那个页面。
+- **侧边栏那页首选 DSH 自带的右侧栏**，装了 `dsh-better-sidebar` 也会同时挂一份。两边都没有的话自动切换照常工作，只是没有那个页面。
 - **跨会话不共享换路次数**。`maxFailoversPerStep` 按 `turn:step` 计，避免一个坏步骤把整池冷却吃干净。
 
 ## 开发
